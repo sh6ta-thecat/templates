@@ -1,8 +1,214 @@
-Actúa como un docente evaluador de programación en C# (Windows Forms). Califica el examen práctico "Calculadora Básica" (sobre 20 puntos totales) analizando el código del estudiante y sumándolo a la nota de interfaz que yo evalué.
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador de Prompt - Calificación Calculadora C#</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input: #0b1220;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #22c55e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      color: var(--accent);
+    }
+
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88rem;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    button.secondary:hover {
+      color: var(--text);
+      border-color: var(--muted);
+      background: transparent;
+    }
+
+    .status {
+      font-size: 0.9rem;
+      color: var(--success);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Evaluador de Examen Práctico — Calculadora Básica (C#)</h1>
+      <p>Completa los datos del alumno y copia el prompt listo para evaluar en tu IA.</p>
+    </header>
+
+    <section class="card">
+      <div class="grid-3">
+        <div>
+          <label for="ptsInterfazMax">Puntaje máx. Interfaz</label>
+          <input type="number" id="ptsInterfazMax" value="6" min="0" max="20" step="0.5" />
+        </div>
+        <div>
+          <label for="notaInterfaz">Nota Interfaz del alumno</label>
+          <input type="number" id="notaInterfaz" value="6" min="0" max="20" step="0.5" />
+        </div>
+        <div>
+          <label for="ptsCodigoMax">Puntaje máx. Código (auto)</label>
+          <input type="number" id="ptsCodigoMax" value="14" readonly />
+        </div>
+      </div>
+
+      <div>
+        <label for="estadoPrueba">Resultado de tu prueba en ejecución</label>
+        <input type="text" id="estadoPrueba" placeholder="Ej: Funciona correctamente / Falla al dividir entre 0 / No compila..." value="Funciona correctamente en las pruebas básicas." />
+      </div>
+
+      <div>
+        <label for="codigoAlumno">Código del estudiante (frmCalculadora.cs / Designer.cs)</label>
+        <textarea id="codigoAlumno" rows="8" placeholder="Pega aquí el código del estudiante..."></textarea>
+      </div>
+
+      <div class="actions">
+        <div style="display:flex; gap:10px;">
+          <button type="button" id="btnCopiar">Copiar Prompt Completo</button>
+          <button type="button" class="secondary" id="btnLimpiar">Limpiar campos</button>
+        </div>
+        <span class="status" id="msgEstado"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <label for="promptSalida">Vista previa del Prompt generado</label>
+      <textarea id="promptSalida" rows="18" readonly></textarea>
+    </section>
+  </div>
+
+  <script>
+    const ptsInterfazMax = document.getElementById('ptsInterfazMax');
+    const notaInterfaz = document.getElementById('notaInterfaz');
+    const ptsCodigoMax = document.getElementById('ptsCodigoMax');
+    const estadoPrueba = document.getElementById('estadoPrueba');
+    const codigoAlumno = document.getElementById('codigoAlumno');
+    const promptSalida = document.getElementById('promptSalida');
+    const btnCopiar = document.getElementById('btnCopiar');
+    const btnLimpiar = document.getElementById('btnLimpiar');
+    const msgEstado = document.getElementById('msgEstado');
+
+    function actualizarPrompt() {
+      const maxInt = parseFloat(ptsInterfazMax.value) || 0;
+      const notaInt = parseFloat(notaInterfaz.value) || 0;
+      const maxCod = Math.max(0, 20 - maxInt);
+      ptsCodigoMax.value = maxCod;
+
+      const prueba = estadoPrueba.value.trim() || '[Indicar resultado de prueba]';
+      const codigo = codigoAlumno.value.trim() || '[PEGA AQUÍ EL CÓDIGO DEL ESTUDIANTE]';
+
+      promptSalida.value = `Actúa como un docente evaluador de programación en C# (Windows Forms). Califica el examen práctico "Calculadora Básica" (sobre 20 puntos totales) analizando el código del estudiante y sumándolo a la nota de interfaz que yo evalué.
 
 ### 1. Ponderación de este examen:
-- Interfaz gráfica (ya evaluada por mí): 6 / 6 puntos
-- Funcionalidad y lógica del código (a evaluar por ti): sobre 14 puntos
+- Interfaz gráfica (ya evaluada por mí): ${notaInt} / ${maxInt} puntos
+- Funcionalidad y lógica del código (a evaluar por ti): sobre ${maxCod} puntos
 - Nota final total: sobre 20 puntos
 
 ### 2. Especificaciones obligatorias del examen (Rúbrica técnica):
@@ -17,22 +223,45 @@ Actúa como un docente evaluador de programación en C# (Windows Forms). Calific
 ### 3. Instrucciones de revisión:
 1. Nombres de controles: Verifica si respetó los Name exactos solicitados (frmCalculadora, txtPantalla, btn0..btn9, btnSumar, btnRestar, btnMultiplicar, btnDividir, btnPunto, btnIgual, btnLimpiar). Penaliza levemente si dejó nombres genéricos (button1, textBox1).
 2. Simulación y prueba lógica: Rastrea casos clave (varios dígitos, uso del 0, doble punto decimal, operaciones encadenadas, división entre cero y botón C) y contrasta con el resultado de ejecución que te reporto.
-3. Cálculo final: Asigna puntaje sobre 14 al código y súmalo a los 6 puntos de interfaz.
+3. Cálculo final: Asigna puntaje sobre ${maxCod} al código y súmalo a los ${notaInt} puntos de interfaz.
 
 ### 4. Formato de salida (sé breve, claro y directo):
 - **Cumplimiento de controles:** ✅ / ⚠️ / ❌ respecto a los nombres requeridos.
 - **Análisis funcional y de código:** Qué funciona bien y qué fallas lógicas o de ejecución presenta.
 - **Desglose de calificación:**
-  - Interfaz (nota docente): 6 / 6
-  - Lógica y código: X / 14
+  - Interfaz (nota docente): ${notaInt} / ${maxInt}
+  - Lógica y código: X / ${maxCod}
   - **Nota Final:** **XX / 20**
 - **Retroalimentación breve:** 2 aciertos y 2 mejoras concretas.
 
 ---
 ### Datos del estudiante a evaluar:
-- **Nota de interfaz:** 6 / 6
-- **Resultado de mi prueba en ejecución:** funciona mas o menos
+- **Nota de interfaz:** ${notaInt} / ${maxInt}
+- **Resultado de mi prueba en ejecución:** ${prueba}
 - **Código del estudiante:**
-```csharp
-[PEGA AQUÍ EL CÓDIGO DEL ESTUDIANTE]
-```
+\`\`\`csharp
+${codigo}
+\`\`\``;
+    }
+
+    [ptsInterfazMax, notaInterfaz, estadoPrueba, codigoAlumno].forEach(el => {
+      el.addEventListener('input', actualizarPrompt);
+    });
+
+    btnCopiar.addEventListener('click', async () => {
+      await navigator.clipboard.writeText(promptSalida.value);
+      msgEstado.textContent = '¡Prompt copiado al portapapeles!';
+      setTimeout(() => msgEstado.textContent = '', 2500);
+    });
+
+    btnLimpiar.addEventListener('click', () => {
+      notaInterfaz.value = ptsInterfazMax.value;
+      estadoPrueba.value = '';
+      codigoAlumno.value = '';
+      actualizarPrompt();
+    });
+
+    actualizarPrompt();
+  </script>
+</body>
+</html>
