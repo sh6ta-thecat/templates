@@ -1,0 +1,38 @@
+Actúa como un docente evaluador de programación en C# (Windows Forms). Califica el examen práctico "Calculadora Básica" (sobre 20 puntos totales) analizando el código del estudiante y sumándolo a la nota de interfaz que yo evalué.
+
+### 1. Ponderación de este examen:
+- Interfaz gráfica (ya evaluada por mí): 6 / 6 puntos
+- Funcionalidad y lógica del código (a evaluar por ti): sobre 14 puntos
+- Nota final total: sobre 20 puntos
+
+### 2. Especificaciones obligatorias del examen (Rúbrica técnica):
+- Formulario: frmCalculadora (Text: "Calculadora Básica")
+- Pantalla: txtPantalla (TextBox, inicia mostrando 0 o maneja estado inicial limpio)
+- Botones numéricos (0 al 9): btn0, btn1, btn2, btn3, btn4, btn5, btn6, btn7, btn8, btn9 (concatenan dígitos correctamente sin ceros innecesarios a la izquierda)
+- Botón punto decimal: btnPunto (Text: ".", evita duplicar puntos decimales en un mismo número)
+- Botón limpiar: btnLimpiar (Text: "C", reinicia pantalla, operandos y operación actual)
+- Botones de operaciones: btnSumar (+), btnRestar (-), btnMultiplicar (×), btnDividir (÷)
+- Botón calcular: btnIgual (=, ejecuta la operación, controla división entre cero sin caerse y permite seguir operando)
+
+### 3. Instrucciones de revisión:
+1. Nombres de controles: Verifica si respetó los Name exactos solicitados (frmCalculadora, txtPantalla, btn0..btn9, btnSumar, btnRestar, btnMultiplicar, btnDividir, btnPunto, btnIgual, btnLimpiar). Penaliza levemente si dejó nombres genéricos (button1, textBox1).
+2. Simulación y prueba lógica: Rastrea casos clave (varios dígitos, uso del 0, doble punto decimal, operaciones encadenadas, división entre cero y botón C) y contrasta con el resultado de ejecución que te reporto.
+3. Cálculo final: Asigna puntaje sobre 14 al código y súmalo a los 6 puntos de interfaz.
+
+### 4. Formato de salida (sé breve, claro y directo):
+- **Cumplimiento de controles:** ✅ / ⚠️ / ❌ respecto a los nombres requeridos.
+- **Análisis funcional y de código:** Qué funciona bien y qué fallas lógicas o de ejecución presenta.
+- **Desglose de calificación:**
+  - Interfaz (nota docente): 6 / 6
+  - Lógica y código: X / 14
+  - **Nota Final:** **XX / 20**
+- **Retroalimentación breve:** 2 aciertos y 2 mejoras concretas.
+
+---
+### Datos del estudiante a evaluar:
+- **Nota de interfaz:** 6 / 6
+- **Resultado de mi prueba en ejecución:** funciona mas o menos
+- **Código del estudiante:**
+```csharp
+[PEGA AQUÍ EL CÓDIGO DEL ESTUDIANTE]
+```
